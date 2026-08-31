@@ -45,7 +45,7 @@ public class SecurityConfig {
                         // 认证接口放行
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         // 公开浏览数据（院校/专业/推荐）
-                        .requestMatchers("/api/universities/**", "/api/majors/**", "/api/recommendations").permitAll()
+                        .requestMatchers("/api/universities/**", "/api/majors/**", "/api/recommendations/**").permitAll()
                         // 一分一段 / 专业级录取查询公开
                         .requestMatchers("/api/score-segments/**", "/api/major-admission-records/**").permitAll()
                         // 导入批次查询公开；导入操作（POST）需认证（开发环境接口）

@@ -147,3 +147,46 @@ export interface VolunteerPlan {
   updatedAt?: string
   items: VolunteerItem[]
 }
+
+// ---------------------------------------------------------------------------
+// Phase 7：专业推荐 / 推荐历史 / 专业收藏
+// ---------------------------------------------------------------------------
+
+export interface MajorRecommendationResultVO {
+  universityId: number
+  universityName: string
+  majorId: number
+  majorName: string
+  recommendationScore: number
+  riskLevel: RiskLevel
+  rankGap: number
+  rankGapRate: number
+  historicalAverageRank: number
+  rankTrend: string
+  enrollmentTrend: string
+  equivalentRankUsed: number
+  confidence: string
+  reasons: RecommendationReasonVO[]
+  dataSource: DataSource
+}
+
+export interface RecommendationHistory {
+  id: number
+  recommendationType: string
+  province?: string
+  year?: number
+  subjectType?: string
+  candidateScore?: number
+  candidateRank?: number
+  requestSnapshot: string
+  resultSnapshot: string
+  createdAt: string
+}
+
+export interface MajorFavorite {
+  universityId: number
+  universityName: string
+  majorId: number
+  majorName: string
+  createdAt: string
+}

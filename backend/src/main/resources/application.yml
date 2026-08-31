@@ -81,3 +81,14 @@ gaokao:
     ttl-jitter: 5m
     lock-ttl: 10s
     lock-retry-millis: 50
+  # 专业级推荐配置
+  major-recommendation:
+    rank-match-weight: 0.55
+    rank-trend-weight: 0.15
+    enrollment-weight: 0.10
+    major-preference-weight: 0.10
+    region-weight: 0.05
+    type-weight: 0.05
+    safe-threshold: 0.15
+    stable-low: 0.0
+    rush-low: -0.10

@@ -11,6 +11,8 @@ import MajorDetail from '@/pages/MajorDetail'
 import UniversityCompare from '@/pages/UniversityCompare'
 import MyPlan from '@/pages/MyPlan'
 import Favorites from '@/pages/Favorites'
+import MajorRecommendation from '@/pages/MajorRecommendation'
+import History from '@/pages/History'
 import Login from '@/pages/auth/Login'
 import Register from '@/pages/auth/Register'
 
@@ -31,6 +33,8 @@ const routes: RouteObject[] = [
       { path: 'compare', element: <UniversityCompare /> },
       { path: 'plan', element: <MyPlan /> },
       { path: 'favorites', element: <Favorites /> },
+      { path: 'major-recommend', element: <MajorRecommendation /> },
+      { path: 'history', element: <History /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

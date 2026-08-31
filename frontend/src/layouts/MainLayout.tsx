@@ -9,6 +9,7 @@ const { Header, Content, Footer } = Layout
 const navItems = [
   { key: '/', label: <Link to="/">首页</Link> },
   { key: '/recommend', label: <Link to="/recommend">智能推荐</Link> },
+  { key: '/major-recommend', label: <Link to="/major-recommend">专业推荐</Link> },
   { key: '/universities', label: <Link to="/universities">院校库</Link> },
   { key: '/majors', label: <Link to="/majors">专业库</Link> },
   { key: '/compare', label: <Link to="/compare">院校对比</Link> },
