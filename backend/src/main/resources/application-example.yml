@@ -1,0 +1,39 @@
+# ============================================================
+# 配置模板（用于 GitHub 展示）
+# 使用方式：复制本文件为 application-local.yml，填入真实数据库配置。
+# application-local.yml 已被 .gitignore 忽略，不会被提交到 Git。
+# ============================================================
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gaokao-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/gaokao_volunteer?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    # 请替换为你的真实数据库密码（仅保存在本地，勿提交）
+    password: your_password
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
