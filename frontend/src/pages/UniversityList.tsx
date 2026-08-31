@@ -6,6 +6,7 @@ import type { University } from '@/types'
 import { fetchUniversities } from '@/mock/api'
 import LevelTag from '@/components/LevelTag'
 import MockDataTag from '@/components/MockDataTag'
+import PageHeader from '@/components/PageHeader'
 import { PROVINCES, LEVELS, TYPES } from '@/constants/options'
 
 const { Title, Text, Paragraph } = Typography
@@ -41,17 +42,15 @@ export default function UniversityList() {
 
   return (
     <div>
-      <Space direction="vertical" size={8} style={{ marginBottom: 20 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          院校库
-        </Title>
-        <Space>
-          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            查询院校信息、层次与所在地区
-          </Paragraph>
-          <MockDataTag />
-        </Space>
-      </Space>
+      <PageHeader
+        title="院校库"
+        subtitle={
+          <Space>
+            <span>查询院校信息、层次与所在地区</span>
+            <MockDataTag />
+          </Space>
+        }
+      />
 
       <Card style={{ marginBottom: 16 }}>
         <Row gutter={[12, 12]} align="middle">

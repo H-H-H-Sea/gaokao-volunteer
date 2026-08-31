@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Col, Form, InputNumber, Row, Select, Space, Typography, Alert } from 'antd'
+import { Button, Card, Col, Divider, Form, InputNumber, Row, Select, Space, Typography, Steps } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import type { RecommendConditions } from '@/types'
 import {
@@ -11,8 +11,9 @@ import {
   LEVEL_PREFERENCES,
 } from '@/constants/options'
 import MockDataTag from '@/components/MockDataTag'
+import PageHeader from '@/components/PageHeader'
 
-const { Title, Paragraph } = Typography
+const { Title, Text } = Typography
 
 export default function Recommendation() {
   const navigate = useNavigate()
@@ -23,18 +24,16 @@ export default function Recommendation() {
   }
 
   return (
-    <div>
-      <Space direction="vertical" size={8} style={{ marginBottom: 20 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          智能志愿推荐
-        </Title>
-        <Space>
-          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            填写考生信息与偏好，生成可解释的冲、稳、保院校推荐
-          </Paragraph>
-          <MockDataTag />
-        </Space>
-      </Space>
+    <div className="fade-in">
+      <PageHeader
+        title="智能志愿推荐"
+        subtitle={
+          <Space>
+            <span>填写考生信息与偏好，生成可解释的冲、稳、保院校推荐</span>
+            <MockDataTag />
+          </Space>
+        }
+      />
 
       <Row gutter={24}>
         <Col xs={24} lg={16}>
@@ -54,8 +53,11 @@ export default function Recommendation() {
                 universityLevelPreference: '不限',
               }}
             >
-              <Title level={5}>考生基本信息</Title>
-              <Row gutter={16}>
+              <Title level={5}>① 考生基本信息</Title>
+              <Text type="secondary" style={{ fontSize: 13 }}>
+                分数与位次是推荐算法的核心输入，请如实填写
+              </Text>
+              <Row gutter={16} style={{ marginTop: 16 }}>
                 <Col xs={24} sm={12} lg={8}>
                   <Form.Item label="高考省份" name="province" rules={[{ required: true, message: '请选择省份' }]}>
                     <Select options={PROVINCES.map((p) => ({ label: p, value: p }))} placeholder="请选择省份" />
@@ -83,10 +85,13 @@ export default function Recommendation() {
                 </Col>
               </Row>
 
-              <Title level={5} style={{ marginTop: 8 }}>
-                偏好设置（可选）
-              </Title>
-              <Row gutter={16}>
+              <Divider style={{ margin: '8px 0 20px' }} />
+
+              <Title level={5}>② 偏好设置（可选）</Title>
+              <Text type="secondary" style={{ fontSize: 13 }}>
+                偏好用于对推荐结果进行过滤与加权，留空表示不限
+              </Text>
+              <Row gutter={16} style={{ marginTop: 16 }}>
                 <Col xs={24} sm={12} lg={8}>
                   <Form.Item label="地区偏好" name="regionPreference">
                     <Select options={REGION_PREFERENCES.map((p) => ({ label: p, value: p }))} />
@@ -114,28 +119,30 @@ export default function Recommendation() {
         </Col>
 
         <Col xs={24} lg={8}>
-          <Card title="推荐说明" style={{ marginBottom: 16 }}>
-            <Space direction="vertical" size={12} style={{ width: '100%' }}>
-              <Alert
-                type="info"
-                showIcon
-                message="冲 / 稳 / 保"
-                description="系统将依据考生位次与院校近三年最低录取位次的对比，将院校分为冲刺、稳妥、保底三类。"
+          <div style={{ position: 'sticky', top: 112 }}>
+            <Card title="推荐流程" style={{ marginBottom: 16 }}>
+              <Steps
+                direction="vertical"
+                size="small"
+                current={-1}
+                items={[
+                  { title: '录入信息', description: '省份、分数、位次、选科' },
+                  { title: '规则分析', description: '对比近三年录取位次与趋势' },
+                  { title: '输出结果', description: '冲、稳、保分类 + 推荐理由' },
+                ]}
               />
-              <Alert
-                type="success"
-                showIcon
-                message="可解释推荐理由"
-                description="每条推荐都附带位次对比、趋势、招生变化等理由，不虚构录取概率。"
-              />
-              <Alert
-                type="warning"
-                showIcon
-                message="模拟数据"
-                description="当前推荐基于模拟数据，仅用于功能演示。"
-              />
-            </Space>
-          </Card>
+            </Card>
+            <Card title="推荐说明">
+              <Space direction="vertical" size={12} style={{ width: '100%' }}>
+                <Text type="secondary">
+                  冲、稳、保依据「考生位次」与「院校近三年最低录取位次」的对比划分，结合位次趋势与招生计划变化综合判断。
+                </Text>
+                <Text type="secondary">
+                  本平台不提供、不虚构录取概率，每一条推荐都附带可读的推荐理由。
+                </Text>
+              </Space>
+            </Card>
+          </div>
         </Col>
       </Row>
     </div>

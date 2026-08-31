@@ -6,8 +6,9 @@ import { fetchPlans, addPlanItem, removePlanItem } from '@/mock/api'
 import { universities } from '@/mock/data'
 import RiskLevelTag from '@/components/RiskLevelTag'
 import MockDataTag from '@/components/MockDataTag'
+import PageHeader from '@/components/PageHeader'
 
-const { Title, Paragraph, Text } = Typography
+const { Title, Text } = Typography
 
 const RISK_OPTIONS: { label: string; value: RiskLevel }[] = [
   { label: '冲', value: 'RUSH' },
@@ -79,17 +80,15 @@ export default function MyPlan() {
 
   return (
     <div>
-      <Space direction="vertical" size={8} style={{ marginBottom: 20 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          我的志愿
-        </Title>
-        <Space>
-          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            管理志愿方案与志愿项
-          </Paragraph>
-          <MockDataTag />
-        </Space>
-      </Space>
+      <PageHeader
+        title="我的志愿"
+        subtitle={
+          <Space>
+            <span>管理志愿方案与志愿项</span>
+            <MockDataTag />
+          </Space>
+        }
+      />
 
       {plans.length === 0 ? (
         <Card>
@@ -192,7 +191,6 @@ export default function MyPlan() {
         onCancel={() => setModalOpen(false)}
         okText="确认添加"
         cancelText="取消"
-        destroyOnClose
       >
         <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item name="universityId" label="选择院校" rules={[{ required: true, message: '请选择院校' }]}>

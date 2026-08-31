@@ -5,6 +5,7 @@ import { SearchOutlined, ReadOutlined } from '@ant-design/icons'
 import type { Major } from '@/types'
 import { fetchMajors } from '@/mock/api'
 import MockDataTag from '@/components/MockDataTag'
+import PageHeader from '@/components/PageHeader'
 import { CATEGORIES } from '@/constants/options'
 
 const { Title, Text, Paragraph } = Typography
@@ -48,17 +49,15 @@ export default function MajorList() {
 
   return (
     <div>
-      <Space direction="vertical" size={8} style={{ marginBottom: 20 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          专业库
-        </Title>
-        <Space>
-          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            查询专业信息与开设院校
-          </Paragraph>
-          <MockDataTag />
-        </Space>
-      </Space>
+      <PageHeader
+        title="专业库"
+        subtitle={
+          <Space>
+            <span>查询专业信息与开设院校</span>
+            <MockDataTag />
+          </Space>
+        }
+      />
 
       <Card style={{ marginBottom: 16 }}>
         <Row gutter={[12, 12]} align="middle">

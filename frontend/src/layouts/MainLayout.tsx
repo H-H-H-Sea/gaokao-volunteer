@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Layout, Menu, Alert, Space } from 'antd'
+import { Layout, Menu, Alert, Tag } from 'antd'
 import { ReadOutlined } from '@ant-design/icons'
 
 const { Header, Content, Footer } = Layout
@@ -51,9 +51,8 @@ export default function MainLayout() {
           to="/"
           style={{ display: 'flex', alignItems: 'center', gap: 10, marginRight: 40, whiteSpace: 'nowrap' }}
         >
-          <ReadOutlined style={{ fontSize: 28, color: '#2563eb' }} />
+          <ReadOutlined style={{ fontSize: 26, color: '#2563eb' }} />
           <span style={{ fontSize: 18, fontWeight: 700, color: '#111827' }}>高考志愿助手</span>
-          <span style={{ fontSize: 12, color: '#9ca3af', marginLeft: 4 }}>Gaokao Assistant</span>
         </Link>
         <Menu
           mode="horizontal"
@@ -61,6 +60,9 @@ export default function MainLayout() {
           items={navItems}
           style={{ flex: 1, minWidth: 0, borderBottom: 'none', background: 'transparent' }}
         />
+        <Tag color="blue" style={{ marginLeft: 16 }}>
+          演示环境
+        </Tag>
       </Header>
 
       <Alert
@@ -68,11 +70,11 @@ export default function MainLayout() {
         type="warning"
         showIcon
         message="模拟数据，仅用于系统功能演示"
-        style={{ borderRadius: 0 }}
+        style={{ borderRadius: 0, textAlign: 'center' }}
       />
 
-      <Content style={{ padding: '24px 16px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+      <Content style={{ padding: '24px 16px 40px' }}>
+        <div className="container">
           <Outlet />
         </div>
       </Content>
@@ -86,12 +88,12 @@ export default function MainLayout() {
           padding: '20px 50px',
         }}
       >
-        <Space direction="vertical" size={4}>
-          <span style={{ fontWeight: 500, color: '#6b7280' }}>
-            高考志愿智能推荐与数据分析平台 · Gaokao Volunteer Assistant
-          </span>
-          <span>模拟数据演示项目，仅供学习参考，不构成任何志愿填报建议</span>
-        </Space>
+        <div style={{ fontSize: 14, fontWeight: 500, color: '#6b7280', marginBottom: 4 }}>
+          高考志愿智能推荐与数据分析平台 · Gaokao Volunteer Assistant
+        </div>
+        <div style={{ fontSize: 13 }}>
+          模拟数据演示项目，仅供学习参考，不构成任何志愿填报建议
+        </div>
       </Footer>
     </Layout>
   )

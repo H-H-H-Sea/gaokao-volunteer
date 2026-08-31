@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Breadcrumb,
@@ -11,17 +11,13 @@ import {
   Row,
   Space,
   Spin,
+  Statistic,
   Table,
   Tabs,
   Tag,
   Typography,
 } from 'antd'
-import {
-  ArrowLeftOutlined,
-  GlobalOutlined,
-  StarOutlined,
-  SwapOutlined,
-} from '@ant-design/icons'
+import { ArrowLeftOutlined, GlobalOutlined, StarOutlined, SwapOutlined } from '@ant-design/icons'
 import type { University, AdmissionRecord, UniversityMajor, EnrollmentPlan } from '@/types'
 import {
   fetchUniversity,
@@ -69,6 +65,8 @@ export default function UniversityDetail() {
     }
   }, [universityId])
 
+  const latest = useMemo(() => records[records.length - 1], [records])
+
   if (loading) {
     return (
       <div style={{ textAlign: 'center', padding: 80 }}>
@@ -100,11 +98,7 @@ export default function UniversityDetail() {
       key: 'name',
       render: (_: unknown, um: UniversityMajor) => {
         const major = getMajor(um.majorId)
-        return major ? (
-          <Link to={`/majors/${major.id}`}>{major.name}</Link>
-        ) : (
-          '—'
-        )
+        return major ? <Link to={`/majors/${major.id}`}>{major.name}</Link> : '—'
       },
     },
     {
@@ -130,18 +124,15 @@ export default function UniversityDetail() {
   ]
 
   return (
-    <div>
+    <div className="fade-in">
       <Breadcrumb
         style={{ marginBottom: 16 }}
-        items={[
-          { title: <Link to="/universities">院校库</Link> },
-          { title: university.name },
-        ]}
+        items={[{ title: <Link to="/universities">院校库</Link> }, { title: university.name }]}
       />
 
       <Card style={{ marginBottom: 16 }}>
-        <Row gutter={[16, 16]}>
-          <Col flex="auto">
+        <Row gutter={[24, 16]} align="middle">
+          <Col flex="auto" style={{ minWidth: 280 }}>
             <Space direction="vertical" size={10} style={{ width: '100%' }}>
               <Space wrap>
                 <LevelTag level={university.level} />
@@ -149,12 +140,14 @@ export default function UniversityDetail() {
                 <Tag color="default">{university.nature}</Tag>
                 <MockDataTag />
               </Space>
-              <Title level={3} style={{ margin: 0 }}>
-                {university.name}
-              </Title>
-              <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-                {university.englishName}
-              </Paragraph>
+              <Space align="baseline" wrap>
+                <Title level={3} style={{ margin: 0 }}>
+                  {university.name}
+                </Title>
+                <Paragraph type="secondary" style={{ margin: 0 }}>
+                  {university.englishName}
+                </Paragraph>
+              </Space>
               <Descriptions column={{ xs: 1, sm: 2, md: 3 }} size="small">
                 <Descriptions.Item label="院校代码">{university.code}</Descriptions.Item>
                 <Descriptions.Item label="所在地区">
@@ -173,20 +166,18 @@ export default function UniversityDetail() {
           <Col>
             <Space direction="vertical" size={8}>
               {university.website && (
-                <Button icon={<GlobalOutlined />} onClick={() => message.info('演示环境，不跳转外部站点')}>
+                <Button icon={<GlobalOutlined />} onClick={() => message.info('演示环境，不跳转外部站点')} block>
                   官方网站
                 </Button>
               )}
-              <Button
-                icon={<StarOutlined />}
-                onClick={() => message.success('已收藏（演示功能）')}
-              >
+              <Button icon={<StarOutlined />} onClick={() => message.success('已收藏（演示功能）')} block>
                 收藏院校
               </Button>
               <Button
                 type="primary"
                 icon={<SwapOutlined />}
                 onClick={() => navigate('/compare', { state: { initIds: [university.id] } })}
+                block
               >
                 加入对比
               </Button>
@@ -194,6 +185,32 @@ export default function UniversityDetail() {
           </Col>
         </Row>
       </Card>
+
+      {/* 关键数据 */}
+      {latest && (
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col xs={12} lg={6}>
+            <Card>
+              <Statistic title={`${latest.year} 年最低分`} value={latest.minScore} suffix="分" valueStyle={{ color: '#2563eb' }} />
+            </Card>
+          </Col>
+          <Col xs={12} lg={6}>
+            <Card>
+              <Statistic title={`${latest.year} 年最低位次`} value={latest.minRank} suffix="名" valueStyle={{ color: '#fa8c16' }} />
+            </Card>
+          </Col>
+          <Col xs={12} lg={6}>
+            <Card>
+              <Statistic title={`${latest.year} 年录取人数`} value={latest.admitCount} suffix="人" valueStyle={{ color: '#16a34a' }} />
+            </Card>
+          </Col>
+          <Col xs={12} lg={6}>
+            <Card>
+              <Statistic title="开设专业" value={ums.length} suffix="个" />
+            </Card>
+          </Col>
+        </Row>
+      )}
 
       <Tabs
         defaultActiveKey="trend"
@@ -243,7 +260,7 @@ export default function UniversityDetail() {
       />
 
       <div style={{ marginTop: 16 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/universities')} type="text">
+        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/universities')} type="text" style={{ paddingLeft: 0 }}>
           返回院校库
         </Button>
       </div>

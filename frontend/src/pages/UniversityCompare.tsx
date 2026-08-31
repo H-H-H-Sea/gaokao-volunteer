@@ -1,18 +1,48 @@
 import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Card, Empty, Select, Space, Table, Typography } from 'antd'
 import type { University } from '@/types'
 import { universities, admissionRecords, getUniversity } from '@/mock/data'
 import LevelTag from '@/components/LevelTag'
 import MockDataTag from '@/components/MockDataTag'
+import PageHeader from '@/components/PageHeader'
 
-const { Title, Paragraph } = Typography
-
+const { Text } = Typography
 const MAX_COMPARE = 4
 
 interface CompareRow {
   attribute: string
-  values: React.ReactNode[]
+  values: ReactNode[]
+}
+
+// 高亮最优（绿）与最差（红）值
+function highlight(values: (number | string)[], better: 'high' | 'low'): ReactNode[] {
+  const nums = values.map((v) => (typeof v === 'number' ? v : null))
+  const valid = nums.filter((v): v is number => v !== null)
+  if (valid.length === 0) return values.map((v, i) => <Text key={i}>{v}</Text>)
+
+  const best = better === 'high' ? Math.max(...valid) : Math.min(...valid)
+  const worst = better === 'high' ? Math.min(...valid) : Math.max(...valid)
+
+  return nums.map((v, i) => {
+    if (v === null) return <Text key={i}>—</Text>
+    if (v === best && best !== worst) {
+      return (
+        <Text key={i} strong style={{ color: '#16a34a' }}>
+          {v} <span style={{ fontSize: 12 }}>最佳</span>
+        </Text>
+      )
+    }
+    if (v === worst && best !== worst) {
+      return (
+        <Text key={i} style={{ color: '#dc2626' }}>
+          {v}
+        </Text>
+      )
+    }
+    return <Text key={i}>{v}</Text>
+  })
 }
 
 export default function UniversityCompare() {
@@ -27,58 +57,44 @@ export default function UniversityCompare() {
 
   const rows = useMemo<CompareRow[]>(() => {
     if (selectedUniversities.length === 0) return []
-    const n = selectedUniversities.length
-    const empty = new Array(n).fill('—')
-
     const recordsByUni = selectedUniversities.map((u) =>
-      admissionRecords
-        .filter((r) => r.universityId === u.id)
-        .sort((a, b) => a.year - b.year),
+      admissionRecords.filter((r) => r.universityId === u.id).sort((a, b) => a.year - b.year),
     )
 
-    const yearRow = (year: number, field: 'minScore' | 'minRank') => {
+    const yearRow = (year: number, field: 'minScore' | 'minRank' | 'admitCount') => {
+      const label = field === 'minScore' ? '最低分' : field === 'minRank' ? '最低位次' : '录取人数'
+      const raw = recordsByUni.map((recs) => {
+        const rec = recs.find((r) => r.year === year)
+        return rec ? rec[field] : '—'
+      })
+      const better = field === 'minRank' ? 'low' : 'high'
       return {
-        attribute: `${year} 年${field === 'minScore' ? '最低分' : '最低位次'}`,
-        values: recordsByUni.map((recs) => {
-          const rec = recs.find((r) => r.year === year)
-          return rec ? rec[field] : '—'
-        }),
+        attribute: `${year} 年${label}`,
+        values: highlight(raw, better),
       }
     }
 
     return [
-      { attribute: '院校层次', values: selectedUniversities.map((u) => <LevelTag level={u.level} />) },
+      {
+        attribute: '院校层次',
+        values: selectedUniversities.map((u) => <LevelTag level={u.level} />),
+      },
       { attribute: '院校类型', values: selectedUniversities.map((u) => u.type) },
       { attribute: '办学性质', values: selectedUniversities.map((u) => u.nature) },
       { attribute: '所在地区', values: selectedUniversities.map((u) => `${u.province} · ${u.city}`) },
-      {
-        attribute: '标签',
-        values: selectedUniversities.map((u) => u.tags.join('、')),
-      },
+      { attribute: '标签', values: selectedUniversities.map((u) => u.tags.join('、')) },
       yearRow(2021, 'minScore'),
       yearRow(2022, 'minScore'),
       yearRow(2023, 'minScore'),
       yearRow(2021, 'minRank'),
       yearRow(2022, 'minRank'),
       yearRow(2023, 'minRank'),
-      {
-        attribute: '2023 录取人数',
-        values: recordsByUni.map((recs) => {
-          const rec = recs.find((r) => r.year === 2023)
-          return rec ? rec.admitCount : '—'
-        }),
-      },
+      yearRow(2023, 'admitCount'),
     ]
   }, [selectedUniversities])
 
   const columns = [
-    {
-      title: '对比项',
-      dataIndex: 'attribute',
-      key: 'attribute',
-      fixed: 'left' as const,
-      width: 160,
-    },
+    { title: '对比项', dataIndex: 'attribute', key: 'attribute', fixed: 'left' as const, width: 160 },
     ...selectedUniversities.map((u, idx) => ({
       title: u.name,
       key: String(u.id),
@@ -87,18 +103,16 @@ export default function UniversityCompare() {
   ]
 
   return (
-    <div>
-      <Space direction="vertical" size={8} style={{ marginBottom: 20 }}>
-        <Title level={3} style={{ margin: 0 }}>
-          院校对比
-        </Title>
-        <Space>
-          <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            最多选择 {MAX_COMPARE} 所院校进行并排对比
-          </Paragraph>
-          <MockDataTag />
-        </Space>
-      </Space>
+    <div className="fade-in">
+      <PageHeader
+        title="院校对比"
+        subtitle={
+          <Space>
+            <span>最多选择 {MAX_COMPARE} 所院校进行并排对比</span>
+            <MockDataTag />
+          </Space>
+        }
+      />
 
       <Card style={{ marginBottom: 16 }}>
         <Select
@@ -114,6 +128,10 @@ export default function UniversityCompare() {
             value: u.id,
           }))}
         />
+        <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+          说明：数值列中 <Text strong style={{ color: '#16a34a' }}>绿色「最佳」</Text> 表示该列对考生最有利的院校；
+          最低位次越低、最低分与录取人数越高越有利。
+        </Text>
       </Card>
 
       {selectedUniversities.length === 0 ? (
@@ -129,6 +147,7 @@ export default function UniversityCompare() {
             pagination={false}
             scroll={{ x: 'max-content' }}
             size="middle"
+            bordered
           />
         </Card>
       )}

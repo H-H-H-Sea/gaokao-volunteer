@@ -18,9 +18,20 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         token: {
           colorPrimary: '#2563eb',
           colorInfo: '#2563eb',
-          borderRadius: 8,
+          colorLink: '#2563eb',
+          colorSuccess: '#16a34a',
+          colorWarning: '#f59e0b',
+          colorError: '#dc2626',
+          colorTextBase: '#111827',
+          colorTextSecondary: '#4b5563',
           colorBgLayout: '#f5f7fa',
+          borderRadius: 8,
           fontSize: 14,
+        },
+        components: {
+          Card: { paddingLG: 24 },
+          Table: { headerBg: '#f8fafc', headerColor: '#4b5563', headerSplitColor: 'transparent' },
+          Menu: { horizontalItemSelectedColor: '#2563eb', itemSelectedColor: '#2563eb' },
         },
       }}
     >

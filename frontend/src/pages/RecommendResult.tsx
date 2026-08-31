@@ -26,12 +26,19 @@ import LevelTag from '@/components/LevelTag'
 import MockDataTag from '@/components/MockDataTag'
 import EChart from '@/components/EChart'
 import { buildTrendOption } from '@/utils/charts'
-import { fmtSignedPct, fmtPct } from '@/utils/format'
+import { fmtSignedPct } from '@/utils/format'
 import { getUniversity } from '@/mock/data'
 
 const { Title, Text, Paragraph } = Typography
 
 const RISK_ORDER: RiskLevel[] = ['RUSH', 'STABLE', 'SAFE']
+
+const RISK_ACCENT: Record<RiskLevel, { color: string; bg: string; border: string }> = {
+  RUSH: { color: '#fa8c16', bg: '#fff7ed', border: '#fdba74' },
+  STABLE: { color: '#16a34a', bg: '#f0fdf4', border: '#86efac' },
+  SAFE: { color: '#2563eb', bg: '#eff6ff', border: '#93c5fd' },
+}
+
 const RISK_TITLE: Record<RiskLevel, string> = {
   RUSH: '冲刺院校',
   STABLE: '稳妥院校',
@@ -43,19 +50,11 @@ const RISK_DESC: Record<RiskLevel, string> = {
   SAFE: '录取位次明显低于当前考生，作为保底选择',
 }
 
-function TrendStat({
-  label,
-  value,
-  color,
-}: {
-  label: string
-  value: string
-  color?: string
-}) {
+function TrendStat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div style={{ textAlign: 'center' }}>
       <div style={{ fontSize: 12, color: '#9ca3af' }}>{label}</div>
-      <div style={{ fontSize: 18, fontWeight: 600, color: color ?? '#1f2937' }}>{value}</div>
+      <div style={{ fontSize: 18, fontWeight: 600, color: color ?? '#1f2937', marginTop: 2 }}>{value}</div>
     </div>
   )
 }
@@ -65,6 +64,7 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
   const [records, setRecords] = useState<AdmissionRecord[]>([])
   const [loadingTrend, setLoadingTrend] = useState(false)
   const uni = getUniversity(item.universityId)
+  const accent = RISK_ACCENT[item.riskLevel]
 
   const toggleTrend = async () => {
     const next = !showTrend
@@ -78,7 +78,10 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
   }
 
   return (
-    <Card style={{ marginBottom: 16 }}>
+    <Card
+      style={{ marginBottom: 16, borderLeft: `4px solid ${accent.border}` }}
+      styles={{ body: { padding: 24 } }}
+    >
       <Row gutter={[16, 16]} align="middle">
         {/* 院校信息 */}
         <Col xs={24} md={8}>
@@ -86,11 +89,7 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
             <Space wrap>
               <RiskLevelTag level={item.riskLevel} />
               {uni && <LevelTag level={uni.level} />}
-              {uni && (
-                <Tag color="default">
-                  {uni.province} · {uni.city}
-                </Tag>
-              )}
+              {uni && <Tag color="default">{uni.province} · {uni.city}</Tag>}
             </Space>
             <Link to={`/universities/${item.universityId}`}>
               <Title level={4} style={{ margin: 0, color: '#2563eb' }}>
@@ -100,9 +99,7 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
             {uni && (
               <Space size={4} wrap>
                 {uni.tags.map((t) => (
-                  <Tag key={t} style={{ fontSize: 12 }}>
-                    {t}
-                  </Tag>
+                  <Tag key={t} style={{ fontSize: 12 }}>{t}</Tag>
                 ))}
               </Space>
             )}
@@ -116,10 +113,7 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
               type="circle"
               percent={item.recommendationScore}
               size={92}
-              strokeColor={{
-                '0%': '#2563eb',
-                '100%': '#52c41a',
-              }}
+              strokeColor={{ '0%': '#2563eb', '100%': '#16a34a' }}
               format={(p) => <span style={{ fontSize: 22, fontWeight: 700 }}>{p}</span>}
             />
             <div style={{ marginTop: 4, color: '#6b7280', fontSize: 13 }}>推荐分</div>
@@ -128,7 +122,7 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
 
         {/* 关键指标 */}
         <Col xs={12} md={10}>
-          <Row gutter={[8, 12]}>
+          <Row gutter={[8, 14]}>
             <Col span={8}>
               <TrendStat label="历史平均位次" value={`${item.historicalAverageRank}`} />
             </Col>
@@ -136,28 +130,28 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
               <TrendStat
                 label="位次差距"
                 value={`${item.rankGap >= 0 ? '+' : ''}${item.rankGap}`}
-                color={item.rankGap >= 0 ? '#52c41a' : '#fa8c16'}
+                color={item.rankGap >= 0 ? '#16a34a' : '#fa8c16'}
               />
             </Col>
             <Col span={8}>
               <TrendStat
                 label="相对位次差"
                 value={fmtSignedPct(item.rankGapRate)}
-                color={item.rankGapRate >= 0 ? '#52c41a' : '#fa8c16'}
+                color={item.rankGapRate >= 0 ? '#16a34a' : '#fa8c16'}
               />
             </Col>
             <Col span={8}>
               <TrendStat
                 label="位次趋势"
                 value={item.rankTrend === 0 ? '平稳' : fmtSignedPct(item.rankTrend)}
-                color={item.rankTrend >= 0 ? '#52c41a' : '#fa8c16'}
+                color={item.rankTrend >= 0 ? '#16a34a' : '#fa8c16'}
               />
             </Col>
             <Col span={8}>
               <TrendStat
                 label="招生趋势"
                 value={item.enrollmentTrend === 0 ? '平稳' : fmtSignedPct(item.enrollmentTrend)}
-                color={item.enrollmentTrend >= 0 ? '#52c41a' : '#fa8c16'}
+                color={item.enrollmentTrend >= 0 ? '#16a34a' : '#fa8c16'}
               />
             </Col>
             <Col span={8}>
@@ -168,7 +162,7 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
       </Row>
 
       {/* 推荐理由 */}
-      <div style={{ marginTop: 16, background: '#f9fafb', borderRadius: 8, padding: '12px 16px' }}>
+      <div style={{ marginTop: 20, background: '#f9fafb', borderRadius: 8, padding: '14px 18px' }}>
         <Space direction="vertical" size={6} style={{ width: '100%' }}>
           {item.reasons.map((r, idx) => (
             <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
@@ -177,12 +171,12 @@ function ResultCard({ item }: { item: RecommendationResultVO }) {
               ) : r.type === 'DATA_MISSING' ? (
                 <FallOutlined style={{ color: '#9ca3af', marginTop: 3 }} />
               ) : (
-                <CheckCircleFilled style={{ color: '#52c41a', marginTop: 3 }} />
+                <CheckCircleFilled style={{ color: '#16a34a', marginTop: 3 }} />
               )}
               <Text style={{ lineHeight: 1.6 }}>{r.text}</Text>
             </div>
           ))}
-          <Text strong style={{ color: '#1f2937' }}>
+          <Text strong style={{ color: '#111827' }}>
             {item.summary}
           </Text>
         </Space>
@@ -258,38 +252,34 @@ export default function RecommendResult() {
   }
 
   return (
-    <div>
-      <Space direction="vertical" size={12} style={{ width: '100%', marginBottom: 20 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/recommend')} type="text">
-          重新填写条件
-        </Button>
-        <Card>
-          <Row gutter={16} align="middle">
-            <Col flex="auto">
-              <Space size="large" wrap>
-                <Text>
-                  省份：<Text strong>{conditions.province}</Text>
-                </Text>
-                <Text>
-                  年份：<Text strong>{conditions.year}</Text>
-                </Text>
-                <Text>
-                  选科：<Text strong>{conditions.subjectCombination}</Text>
-                </Text>
-                <Text>
-                  分数：<Text strong>{conditions.score}</Text>
-                </Text>
-                <Text>
-                  位次：<Text strong style={{ color: '#2563eb', fontSize: 18 }}>{conditions.rank}</Text>
-                </Text>
-              </Space>
-            </Col>
-            <Col>
-              <MockDataTag />
-            </Col>
-          </Row>
-        </Card>
-      </Space>
+    <div className="fade-in">
+      <Button
+        icon={<ArrowLeftOutlined />}
+        onClick={() => navigate('/recommend')}
+        type="text"
+        style={{ marginBottom: 16, paddingLeft: 0 }}
+      >
+        重新填写条件
+      </Button>
+
+      <Card style={{ marginBottom: 24 }}>
+        <Row gutter={16} align="middle">
+          <Col flex="auto">
+            <Space size="large" wrap>
+              <Text>省份：<Text strong>{conditions.province}</Text></Text>
+              <Text>年份：<Text strong>{conditions.year}</Text></Text>
+              <Text>选科：<Text strong>{conditions.subjectCombination}</Text></Text>
+              <Text>分数：<Text strong>{conditions.score}</Text></Text>
+              <Text>
+                位次：<Text strong style={{ color: '#2563eb', fontSize: 18 }}>{conditions.rank}</Text>
+              </Text>
+            </Space>
+          </Col>
+          <Col>
+            <MockDataTag />
+          </Col>
+        </Row>
+      </Card>
 
       {results.length === 0 ? (
         <Card>
@@ -303,26 +293,31 @@ export default function RecommendResult() {
             </Paragraph>
           )}
 
-          {RISK_ORDER.map((level) => (
-            <div key={level} style={{ marginBottom: 24 }}>
-              <Space align="baseline" style={{ marginBottom: 12 }}>
-                <RiskLevelTag level={level} />
-                <Title level={4} style={{ margin: 0 }}>
-                  {RISK_TITLE[level]}
-                </Title>
-                <Text type="secondary">
-                  （{grouped[level].length} 所）· {RISK_DESC[level]}
-                </Text>
-              </Space>
-              {grouped[level].length === 0 ? (
-                <Card>
-                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无该类别院校" />
-                </Card>
-              ) : (
-                grouped[level].map((item) => <ResultCard key={item.universityId} item={item} />)
-              )}
-            </div>
-          ))}
+          {RISK_ORDER.map((level) => {
+            const accent = RISK_ACCENT[level]
+            const list = grouped[level]
+            return (
+              <div key={level} style={{ marginBottom: 24 }}>
+                <div
+                  className="risk-section-title"
+                  style={{ background: accent.bg, border: `1px solid ${accent.border}`, borderLeft: `4px solid ${accent.color}` }}
+                >
+                  <RiskLevelTag level={level} />
+                  <span style={{ color: accent.color }}>{RISK_TITLE[level]}</span>
+                  <span style={{ fontWeight: 400, color: '#6b7280', marginLeft: 4 }}>
+                    {list.length} 所 · {RISK_DESC[level]}
+                  </span>
+                </div>
+                {list.length === 0 ? (
+                  <Card>
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无该类别院校" />
+                  </Card>
+                ) : (
+                  list.map((item) => <ResultCard key={item.universityId} item={item} />)
+                )}
+              </div>
+            )
+          })}
         </>
       )}
     </div>
