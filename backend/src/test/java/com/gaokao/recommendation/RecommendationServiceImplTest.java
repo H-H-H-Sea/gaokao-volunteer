@@ -8,6 +8,8 @@ import com.gaokao.mapper.EnrollmentPlanMapper;
 import com.gaokao.mapper.UniversityMapper;
 import com.gaokao.recommendation.model.RecommendationRequestDTO;
 import com.gaokao.recommendation.model.RecommendationResultVO;
+import com.gaokao.service.EquivalentRankService;
+import com.gaokao.vo.EquivalentRankResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,7 @@ class RecommendationServiceImplTest {
     private UniversityMapper universityMapper;
     private AdmissionRecordMapper admissionRecordMapper;
     private EnrollmentPlanMapper enrollmentPlanMapper;
+    private EquivalentRankService equivalentRankService;
     private RecommendationService service;
 
     @BeforeEach
@@ -35,11 +38,13 @@ class RecommendationServiceImplTest {
         universityMapper = mock(UniversityMapper.class);
         admissionRecordMapper = mock(AdmissionRecordMapper.class);
         enrollmentPlanMapper = mock(EnrollmentPlanMapper.class);
+        equivalentRankService = mock(EquivalentRankService.class);
         RecommendationProperties props = new RecommendationProperties();
         RecommendationCalculator calculator = new RecommendationCalculator(props);
         RecommendationReasonBuilder reasonBuilder = new RecommendationReasonBuilder();
         service = new RecommendationServiceImpl(
-                universityMapper, admissionRecordMapper, enrollmentPlanMapper, calculator, reasonBuilder);
+                universityMapper, admissionRecordMapper, enrollmentPlanMapper, calculator, reasonBuilder,
+                equivalentRankService);
     }
 
     private University university(long id, String name, String level) {
@@ -119,5 +124,32 @@ class RecommendationServiceImplTest {
         verify(universityMapper, times(1)).selectList(any());
         verify(admissionRecordMapper, times(1)).selectList(any());
         verify(enrollmentPlanMapper, times(1)).selectList(any());
+    }
+
+    @Test
+    @DisplayName("14. V2 预处理：等效位次换算降级时仍正常推荐")
+    void v2EquivalentRankDegradesGracefully() {
+        when(universityMapper.selectList(any())).thenReturn(List.of(university(1L, "四川大学", "985")));
+        when(admissionRecordMapper.selectList(any())).thenReturn(List.of(
+                record(1L, 2021, 10200), record(1L, 2022, 9900), record(1L, 2023, 10400)));
+        when(enrollmentPlanMapper.selectList(any())).thenReturn(List.of(
+                plan(1L, 2021, 420), plan(1L, 2022, 415), plan(1L, 2023, 435)));
+
+        // 等效位次换算降级：返回原始位次 + LOW 置信度
+        EquivalentRankResult eq = new EquivalentRankResult();
+        eq.setEquivalentRank(9200);
+        eq.setConfidence("LOW");
+        when(equivalentRankService.convert(any())).thenReturn(eq);
+
+        RecommendationRequestDTO req = new RecommendationRequestDTO();
+        req.setProvince("四川");
+        req.setYear(2024); // 2024 != 参考年 2023，触发等效位次换算
+        req.setSubjectType("物理类");
+        req.setRank(9200);
+
+        List<RecommendationResultVO> results = service.recommend(req);
+        assertFalse(results.isEmpty());
+        // 等效位次换算被调用（V2 预处理生效）
+        verify(equivalentRankService, times(1)).convert(any());
     }
 }

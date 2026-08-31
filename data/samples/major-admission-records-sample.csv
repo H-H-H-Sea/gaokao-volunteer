@@ -1,0 +1,4 @@
+university_id,major_id,province,year,subject_type,min_score,min_rank,enrollment_count
+13,1,四川,2023,物理类,610,10100,120
+13,1,四川,2022,物理类,608,9900,115
+13,1,四川,2021,物理类,605,10200,110

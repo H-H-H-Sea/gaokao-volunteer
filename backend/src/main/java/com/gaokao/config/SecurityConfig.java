@@ -5,6 +5,7 @@ import com.gaokao.security.RestAuthenticationEntryPoint;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -45,6 +46,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                         // 公开浏览数据（院校/专业/推荐）
                         .requestMatchers("/api/universities/**", "/api/majors/**", "/api/recommendations").permitAll()
+                        // 一分一段 / 专业级录取查询公开
+                        .requestMatchers("/api/score-segments/**", "/api/major-admission-records/**").permitAll()
+                        // 导入批次查询公开；导入操作（POST）需认证（开发环境接口）
+                        .requestMatchers(HttpMethod.GET, "/api/data-imports/**").permitAll()
                         // 接口文档
                         .requestMatchers("/doc.html", "/webjars/**", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-resources/**", "/favicon.ico").permitAll()
