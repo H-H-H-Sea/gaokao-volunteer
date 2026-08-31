@@ -31,3 +31,33 @@ knife4j:
   enable: true
   setting:
     language: zh_cn
+
+# 推荐算法配置（Demo 规则模型，不构成真实录取概率）
+recommendation:
+  # recommendationScore 权重（合计 1.0）
+  rank-match-weight: 0.60
+  rank-trend-weight: 0.15
+  enrollment-weight: 0.10
+  region-weight: 0.05
+  major-weight: 0.05
+  type-weight: 0.05
+  # 冲稳保阈值（相对位次差 rankGapRate）
+  safe-threshold: 0.15
+  stable-low: 0.0
+  rush-low: -0.10
+  # 趋势判定阈值
+  rank-stable-threshold: 0.05
+  rank-volatile-threshold: 0.08
+  enrollment-stable-threshold: 0.05
+  # 历史位次权重（越新越高）
+  latest-year-weight: 0.5
+  previous-year-weight: 0.3
+  previous-previous-year-weight: 0.2
+  # 位次匹配分（rankMatch）分段线性参数
+  ideal-rank-gap-rate: 0.10
+  rank-match-peak-score: 100
+  rank-match-match-score: 85
+  rank-match-rush-low-score: 45
+  rank-match-safe-turn-rate: 0.30
+  rank-match-safe-turn-score: 75
+  rank-match-tail-slope: 45
