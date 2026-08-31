@@ -4,6 +4,12 @@ server:
 spring:
   application:
     name: gaokao-backend
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 数据库密码通过环境变量注入，不在此处硬编码真实密码
@@ -66,3 +72,12 @@ recommendation:
 jwt:
   secret: ${JWT_SECRET:}
   expiration: 86400000
+
+# 缓存配置
+gaokao:
+  cache:
+    university-detail-ttl: 30m
+    university-null-ttl: 3m
+    ttl-jitter: 5m
+    lock-ttl: 10s
+    lock-retry-millis: 50

@@ -2,6 +2,7 @@ package com.gaokao.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.gaokao.cache.UniversityCacheService;
 import com.gaokao.common.PageResult;
 import com.gaokao.common.Result;
 import com.gaokao.entity.University;
@@ -22,6 +23,7 @@ import java.util.List;
 public class UniversityServiceImpl implements UniversityService {
 
     private final UniversityMapper universityMapper;
+    private final UniversityCacheService universityCacheService;
 
     @Override
     public PageResult<UniversityVO> page(UniversityQuery query) {
@@ -39,11 +41,17 @@ public class UniversityServiceImpl implements UniversityService {
 
     @Override
     public UniversityVO detail(Long id) {
-        University university = universityMapper.selectById(id);
-        if (university == null) {
+        UniversityVO vo = universityCacheService.getOrLoad(id, this::loadDetailOrNull);
+        if (vo == null) {
             throw new BusinessException(Result.CODE_NOT_FOUND, "院校不存在");
         }
-        return toVO(university);
+        return vo;
+    }
+
+    /** 数据库加载（返回 null 表示不存在，交由缓存服务做空值缓存） */
+    private UniversityVO loadDetailOrNull(Long id) {
+        University university = universityMapper.selectById(id);
+        return university == null ? null : toVO(university);
     }
 
     private UniversityVO toVO(University entity) {

@@ -10,6 +10,12 @@ server:
 spring:
   application:
     name: gaokao-backend
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # 请替换为你的真实 Redis 密码（仅保存在本地，勿提交）
+      password: your_redis_password
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/gaokao_volunteer?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
