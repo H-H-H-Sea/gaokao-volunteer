@@ -198,3 +198,11 @@ INSERT INTO score_segment (province, year, subject_type, score, count, cumulativ
 ('四川', 2023, '物理类', 540, 12000,  83000,  83000,  'MOCK'),
 ('四川', 2023, '物理类', 530, 13000,  96000,  96000,  'MOCK'),
 ('四川', 2023, '物理类', 520, 14000,  110000, 110000, 'MOCK');
+
+-- ------------------------------------------------------------
+-- 演示用户（密码：123456，BCrypt 加密）
+-- 说明：用户/收藏/方案/志愿项通常在运行时通过接口创建，
+--       此处仅预置一个演示账号便于快速登录体验。
+-- ------------------------------------------------------------
+INSERT INTO `user` (id, username, password, nickname, status) VALUES
+(1, 'demo', '$2a$10$RxYZmvY4CJ7G0Bmqep6S9OKWP1ag45Upvr50KIqVGpoXCujFCGOra', '演示用户', 'NORMAL');

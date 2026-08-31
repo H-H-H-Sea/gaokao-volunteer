@@ -9,8 +9,6 @@ import type {
   RecommendationReasonVO,
   RecommendationResponse,
   RiskLevel,
-  VolunteerPlan,
-  VolunteerItem,
 } from '@/types'
 import {
   DATA_SOURCE,
@@ -342,98 +340,4 @@ export function getUniversityMajorsSync(universityId: number): UniversityMajor[]
 
 export function getMajorSync(majorId: number): Major | undefined {
   return getMajor(majorId)
-}
-
-// ---------------------------------------------------------------------------
-// 我的志愿（localStorage 持久化）
-// ---------------------------------------------------------------------------
-const PLAN_STORAGE_KEY = 'gaokao_volunteer_plans'
-
-function loadPlans(): VolunteerPlan[] {
-  try {
-    const raw = localStorage.getItem(PLAN_STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch {
-    /* ignore */
-  }
-  const seedPlan: VolunteerPlan = {
-    id: 1,
-    name: '我的第一套志愿方案',
-    province: '四川',
-    year: 2024,
-    score: 606,
-    rank: 9200,
-    items: [
-      {
-        id: 1,
-        universityId: 10,
-        universityName: '中山大学',
-        majorName: '计算机科学与技术',
-        riskLevel: 'RUSH',
-        recommendationScore: 78,
-        reason: '近三年平均最低位次约 8750 名，考生位次 9200 名，属于冲刺。',
-        dataSource: DATA_SOURCE,
-      },
-      {
-        id: 2,
-        universityId: 13,
-        universityName: '四川大学',
-        majorName: '软件工程',
-        riskLevel: 'STABLE',
-        recommendationScore: 86,
-        reason: '近三年平均最低位次约 10100 名，考生位次 9200 名，属于稳妥。',
-        dataSource: DATA_SOURCE,
-      },
-      {
-        id: 3,
-        universityId: 16,
-        universityName: '重庆大学',
-        majorName: '电气工程及其自动化',
-        riskLevel: 'SAFE',
-        recommendationScore: 74,
-        reason: '近三年平均最低位次约 14000 名，考生位次 9200 名，属于保底。',
-        dataSource: DATA_SOURCE,
-      },
-    ],
-  }
-  return [seedPlan]
-}
-
-function savePlans(plans: VolunteerPlan[]) {
-  try {
-    localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(plans))
-  } catch {
-    /* ignore */
-  }
-}
-
-export async function fetchPlans(): Promise<VolunteerPlan[]> {
-  await delay(250)
-  return loadPlans()
-}
-
-export async function addPlanItem(
-  planId: number,
-  item: Omit<VolunteerItem, 'id'>,
-): Promise<VolunteerPlan[]> {
-  await delay(200)
-  const plans = loadPlans()
-  const plan = plans.find((p) => p.id === planId)
-  if (plan) {
-    const nextId = plan.items.length ? Math.max(...plan.items.map((i) => i.id)) + 1 : 1
-    plan.items.push({ ...item, id: nextId })
-  }
-  savePlans(plans)
-  return plans
-}
-
-export async function removePlanItem(planId: number, itemId: number): Promise<VolunteerPlan[]> {
-  await delay(200)
-  const plans = loadPlans()
-  const plan = plans.find((p) => p.id === planId)
-  if (plan) {
-    plan.items = plan.items.filter((i) => i.id !== itemId)
-  }
-  savePlans(plans)
-  return plans
 }

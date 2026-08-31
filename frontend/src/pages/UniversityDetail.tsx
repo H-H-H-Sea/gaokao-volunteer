@@ -30,6 +30,8 @@ import LevelTag from '@/components/LevelTag'
 import MockDataTag from '@/components/MockDataTag'
 import EChart from '@/components/EChart'
 import { buildTrendOption } from '@/utils/charts'
+import { useAuth } from '@/context/AuthContext'
+import { addFavorite, removeFavorite, listFavorites } from '@/api/favorite'
 
 const { Title, Paragraph } = Typography
 
@@ -43,6 +45,52 @@ export default function UniversityDetail() {
   const [ums, setUms] = useState<UniversityMajor[]>([])
   const [plans, setPlans] = useState<EnrollmentPlan[]>([])
   const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+  const [favorited, setFavorited] = useState(false)
+  const [favoriteLoading, setFavoriteLoading] = useState(false)
+
+  const handleFavorite = async () => {
+    if (!user) {
+      message.info('请先登录后再收藏')
+      navigate('/login')
+      return
+    }
+    setFavoriteLoading(true)
+    try {
+      if (favorited) {
+        await removeFavorite(universityId)
+        message.success('已取消收藏')
+        setFavorited(false)
+      } else {
+        await addFavorite(universityId)
+        message.success('收藏成功')
+        setFavorited(true)
+      }
+    } catch (e) {
+      message.error((e as Error).message)
+    } finally {
+      setFavoriteLoading(false)
+    }
+  }
+
+  // 登录后根据真实后端收藏数据初始化收藏状态（刷新页面后仍正确）
+  useEffect(() => {
+    if (!user || !universityId) {
+      setFavorited(false)
+      return
+    }
+    let mounted = true
+    listFavorites(1, 100)
+      .then((resp) => {
+        if (mounted) {
+          setFavorited(resp.records.some((u) => u.id === universityId))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      mounted = false
+    }
+  }, [user, universityId])
 
   useEffect(() => {
     if (!universityId) return
@@ -170,8 +218,14 @@ export default function UniversityDetail() {
                   官方网站
                 </Button>
               )}
-              <Button icon={<StarOutlined />} onClick={() => message.success('已收藏（演示功能）')} block>
-                收藏院校
+              <Button
+                icon={<StarOutlined />}
+                onClick={handleFavorite}
+                loading={favoriteLoading}
+                danger={favorited}
+                block
+              >
+                {favorited ? '取消收藏' : '收藏院校'}
               </Button>
               <Button
                 type="primary"

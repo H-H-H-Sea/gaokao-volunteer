@@ -10,8 +10,13 @@ import MajorList from '@/pages/MajorList'
 import MajorDetail from '@/pages/MajorDetail'
 import UniversityCompare from '@/pages/UniversityCompare'
 import MyPlan from '@/pages/MyPlan'
+import Favorites from '@/pages/Favorites'
+import Login from '@/pages/auth/Login'
+import Register from '@/pages/auth/Register'
 
 const routes: RouteObject[] = [
+  { path: '/login', element: <Login /> },
+  { path: '/register', element: <Register /> },
   {
     path: '/',
     element: <MainLayout />,
@@ -25,6 +30,7 @@ const routes: RouteObject[] = [
       { path: 'majors/:id', element: <MajorDetail /> },
       { path: 'compare', element: <UniversityCompare /> },
       { path: 'plan', element: <MyPlan /> },
+      { path: 'favorites', element: <Favorites /> },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

@@ -46,4 +46,43 @@
 
 ---
 
-*（Phase 1/2/4+ 的面试知识点将在后续阶段补充。）*
+## Phase 4 · 用户系统与认证
+
+### 1. JWT 与 Session 的区别
+
+- **Session**：服务端保存会话状态，客户端只持有 sessionId，每次请求服务端查 Session。优点是可主动失效，缺点是服务端有状态、多实例需共享存储（Redis 等）。
+- **JWT**：服务端无状态，把用户信息签名后放进 token，客户端每次携带，服务端验签即可。优点是无状态、易扩展，缺点是签发后难以主动失效。
+- 本项目选 JWT：前后端分离 + 无状态，契合后续水平扩展。
+
+### 2. BCrypt 为什么每次 hash 不一样还能验证
+
+- BCrypt 是**加盐哈希**：每次加密生成随机 salt，salt 会拼接进最终 hash 字符串（如 `$2a$10$<salt><hash>`）。
+- 验证时从存储的 hash 中取出 salt，用同样的 salt 对输入密码再算一遍，比对结果是否一致。
+- 因此同一密码两次加密结果不同，但 `matches(明文, hash)` 恒能校验成功；同时盐值不同可抵御彩虹表攻击。
+
+### 3. 如何防止越权
+
+- **统一从 SecurityContext 取当前用户**（`SecurityUtils.getCurrentUserId()`），业务操作一律以该 userId 为归属。
+- **服务层校验资源归属**：例如获取方案后检查 `plan.userId.equals(currentUserId)`，不匹配抛 `403`。
+- **不信任前端传参**：Controller 不接受 `userId` 作为操作对象的身份来源。
+
+### 4. 水平越权是什么
+
+- 指**同权限级别**的用户非法访问/操作**其他用户**的资源（如用户 A 读取/删除用户 B 的收藏、方案）。
+- 与之相对的是垂直越权（低权限用户执行高权限操作）。
+- 防御要点：所有资源操作都以「当前登录用户」为边界做归属校验。
+
+### 5. 为什么 Controller 不接受 userId 作为当前用户身份
+
+- 前端传来的 userId 可被任意篡改，若直接信任，用户 A 传 `userId=2` 就能操作 B 的数据。
+- 正确做法：userId 来自服务端已验签的 JWT，在 Filter 阶段写入 SecurityContext，业务层只从上下文读取，从根上杜绝伪造。
+
+### 6. Spring Security Filter Chain 基本流程
+
+- 请求进入 `SecurityFilterChain`：`JwtAuthenticationFilter`（自定义）→ `UsernamePasswordAuthenticationFilter` → … → `AuthorizationFilter`。
+- 本项目流程：JWT 过滤器解析 token 并写入 SecurityContext → 授权规则判断是否需要认证 → 未认证由 `AuthenticationEntryPoint` 返回 401 JSON → 已认证则进入 Controller。
+- 通过 `sessionCreationPolicy(STATELESS)` 明确无会话。
+
+---
+
+*（Phase 1/2/5+ 的面试知识点将在后续阶段补充。）*

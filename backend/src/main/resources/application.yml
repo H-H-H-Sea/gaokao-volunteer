@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 9090
 
 spring:
   application:
@@ -61,3 +61,8 @@ recommendation:
   rank-match-safe-turn-rate: 0.30
   rank-match-safe-turn-score: 75
   rank-match-tail-slope: 45
+
+# JWT 配置（secret 通过环境变量注入，真实值在 application-local.yml）
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration: 86400000

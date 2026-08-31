@@ -120,3 +120,74 @@ CREATE TABLE IF NOT EXISTS score_segment (
     UNIQUE KEY uk_prov_year_subject_score (province, year, subject_type, score),
     KEY idx_prov_year_subject (province, year, subject_type)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '一分一段表';
+
+-- ------------------------------------------------------------
+-- 用户表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `user` (
+    id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    username    VARCHAR(50)  NOT NULL                COMMENT '用户名',
+    password    VARCHAR(100) NOT NULL                COMMENT 'BCrypt 密码哈希',
+    nickname    VARCHAR(50)  DEFAULT NULL            COMMENT '昵称',
+    phone       VARCHAR(20)  DEFAULT NULL            COMMENT '手机号',
+    email       VARCHAR(100) DEFAULT NULL            COMMENT '邮箱',
+    avatar      VARCHAR(255) DEFAULT NULL            COMMENT '头像',
+    status      VARCHAR(20)  NOT NULL DEFAULT 'NORMAL' COMMENT '状态：NORMAL/DISABLED',
+    created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted     TINYINT      NOT NULL DEFAULT 0      COMMENT '逻辑删除',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_username (username)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '用户表';
+
+-- ------------------------------------------------------------
+-- 院校收藏表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS university_favorite (
+    id            BIGINT   NOT NULL AUTO_INCREMENT COMMENT '主键',
+    user_id       BIGINT   NOT NULL                COMMENT '用户 ID',
+    university_id BIGINT   NOT NULL                COMMENT '院校 ID',
+    created_at    DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '收藏时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_user_university (user_id, university_id),
+    KEY idx_user (user_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '院校收藏表';
+
+-- ------------------------------------------------------------
+-- 志愿方案表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS volunteer_plan (
+    id              BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    user_id         BIGINT       NOT NULL                COMMENT '用户 ID',
+    name            VARCHAR(100) NOT NULL                COMMENT '方案名称',
+    province        VARCHAR(50)  DEFAULT NULL            COMMENT '省份',
+    year            INT          DEFAULT NULL            COMMENT '年份',
+    subject_type    VARCHAR(20)  DEFAULT NULL            COMMENT '科类',
+    candidate_score INT          DEFAULT NULL            COMMENT '考生分数',
+    candidate_rank  INT          DEFAULT NULL            COMMENT '考生位次',
+    created_at      DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at      DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted         TINYINT      NOT NULL DEFAULT 0      COMMENT '逻辑删除',
+    PRIMARY KEY (id),
+    KEY idx_user (user_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '志愿方案表';
+
+-- ------------------------------------------------------------
+-- 志愿项表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS volunteer_item (
+    id                   BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
+    plan_id              BIGINT        NOT NULL                COMMENT '方案 ID',
+    university_id        BIGINT        NOT NULL                COMMENT '院校 ID',
+    major_id             BIGINT        DEFAULT NULL            COMMENT '专业 ID（可空）',
+    risk_level           VARCHAR(20)   NOT NULL                COMMENT '冲稳保：RUSH/STABLE/SAFE',
+    sort_order           INT           NOT NULL DEFAULT 0      COMMENT '排序号',
+    recommendation_score INT           DEFAULT NULL            COMMENT '推荐分快照',
+    reason               VARCHAR(1000) DEFAULT NULL            COMMENT '推荐理由快照',
+    remark               VARCHAR(500)  DEFAULT NULL            COMMENT '用户备注',
+    created_at           DATETIME      DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at           DATETIME      DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted              TINYINT       NOT NULL DEFAULT 0      COMMENT '逻辑删除',
+    PRIMARY KEY (id),
+    KEY idx_plan (plan_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '志愿项表';

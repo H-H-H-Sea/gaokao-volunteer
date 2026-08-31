@@ -94,23 +94,56 @@ export interface RecommendationResponse {
   dataSource: DataSource
 }
 
+// ---------------------------------------------------------------------------
+// Phase 4：用户 / 收藏 / 志愿方案（对接真实后端）
+// ---------------------------------------------------------------------------
+
+export interface PageResult<T> {
+  total: number
+  records: T[]
+  page: number
+  size: number
+}
+
+export interface User {
+  id: number
+  username: string
+  nickname?: string
+  phone?: string
+  email?: string
+  avatar?: string
+  status: string
+}
+
+export interface LoginResponse {
+  token: string
+  userId: number
+  username: string
+  nickname?: string
+}
+
 export interface VolunteerItem {
   id: number
   universityId: number
-  universityName: string
+  universityName?: string
+  majorId?: number | null
   majorName?: string
   riskLevel: RiskLevel
-  recommendationScore: number
-  reason: string
-  dataSource: DataSource
+  sortOrder: number
+  recommendationScore?: number | null
+  reason?: string | null
+  remark?: string | null
 }
 
 export interface VolunteerPlan {
   id: number
   name: string
-  province: string
-  year: number
-  score: number
-  rank: number
+  province?: string
+  year?: number
+  subjectType?: string
+  candidateScore?: number
+  candidateRank?: number
+  createdAt?: string
+  updatedAt?: string
   items: VolunteerItem[]
 }
